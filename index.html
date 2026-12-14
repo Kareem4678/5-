@@ -112,7 +112,7 @@ function done(v){const s=v[0]==='s'?db.stations[cur]:null,method=v.slice(1),item
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;e.preventDefault();tone(520,.06);if(el.dataset.a==='mute'){mute=!mute;render();return}const a=el.dataset.a,v=el.dataset.v,x=db.stations[cur],s=x?.s;
  const need={expense:'expense',closeShift:'close',stock:'stock',maint:'maint'}[a];if(need&&!can(need)){sheet('<p>مش مسموح للكاشير. كلّم المدير.</p>');return}
  if(['start','done','cart','add','expense','closeShift','paydebt','dep'].includes(a)&&!db.shift){sheet('<p>افتح الوردية الأول.</p>');return}
- if(a==='login'){const p=$('pin').value;if(locked()){$('msg').textContent='محاولات كتير غلط. استنى 5 دقايق.';return}const me=db.users.find(u=>u.pin===p);if(me){lock.n=0;saveLock()}user=me?me.r:null;uname=me?me.n:'';mePin=me?me.pin:'';tab='Floor';cart={};if(!user){wrongPin();return}render();say('Welcome to the system, made by engineer Kareem Atta','en-US');if(me.pin==='1111'||me.pin==='9999')toast('⚠️ الرقم السري لسه افتراضي، لازم يتغير من الإعدادات')}
+ if(a==='login'){const p=$('pin').value;if(locked()){$('msg').textContent='محاولات كتير غلط. استنى 5 دقايق.';return}const me=db.users.find(u=>u.pin===p);if(me){lock.n=0;saveLock();me.last=Date.now();keep()}user=me?me.r:null;uname=me?me.n:'';mePin=me?me.pin:'';tab='Floor';cart={};if(!user){wrongPin();return}render();say('Welcome to the system, made by engineer Kareem Atta','en-US');if(location.hash==='#admin')adminPage();if(me.pin==='1111'||me.pin==='9999')toast('⚠️ الرقم السري لسه افتراضي، لازم يتغير من الإعدادات')}
  if(a==='logout'){user=null;render()}
  if(a==='tab'){tab=v;render()}
  if(a==='close')close();
@@ -163,6 +163,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  if(a==='redeem'){const [k,n]=v.split(':');firebase.database().ref('redeemed/'+k+'/'+n).set(true).then(()=>showSpins(k));log('استخدام جايزة للرقم '+k);save()}
  if(a==='share')shareDevice();
  if(a==='join')join();
+ if(a==='admin')adminPage();
  if(a==='backup')backupSheet();
  if(a==='bsave')backupSave();
  if(a==='bload')backupLoad();
@@ -183,7 +184,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
 const clean=t=>t.replace(/[<>&"]/g,'').trim();
 const field=(id,label,val,type)=>`<label class="mut">${label}<input id="${id}" type="${type||'text'}" value="${val??''}"></label>`;
 const pick=(id,list,val)=>`<select id="${id}">${list.map(o=>`<option value="${o[0]}" ${o[0]===val?'selected':''}>${o[1]}</option>`).join('')}</select>`;
-function setup(){return (user==='Manager'?btn('📱 فتح الحساب على جهاز تاني','share','','pri')+btn('🏢 بيانات المؤسسة','ed','i:0')+btn('💾 نسخة احتياطية','backup')+btn('🎡 جوائز عجلة الحظ','ed','w:0'):'')+btn('🏪 اسم المحل: '+db.shop,'ed','n:0')+btn('✍️ جملة الفاتورة: '+db.thanks,'ed','t:0')+'<h2>الغرف والأجهزة</h2>'+db.stations.map(s=>btn(s.name+' · '+s.t,'ed','s:'+s.id)).join('')+btn('➕ إضافة غرفة أو جهاز','ed','s:new','pri')
+function setup(){return (user==='Manager'?btn('📱 فتح الحساب على جهاز تاني','share','','pri')+btn('🏢 بيانات المؤسسة','ed','i:0')+btn('👤 صفحة الإدارة','admin','','pri')+btn('💾 نسخة احتياطية','backup')+btn('🎡 جوائز عجلة الحظ','ed','w:0'):'')+btn('🏪 اسم المحل: '+db.shop,'ed','n:0')+btn('✍️ جملة الفاتورة: '+db.thanks,'ed','t:0')+'<h2>الغرف والأجهزة</h2>'+db.stations.map(s=>btn(s.name+' · '+s.t,'ed','s:'+s.id)).join('')+btn('➕ إضافة غرفة أو جهاز','ed','s:new','pri')
 +'<h2>العروض</h2>'+db.offers.map((o,i)=>btn('🎁 '+o.n+' · '+o.m+' دقيقة · '+money(o.price),'ed','o:'+i)).join('')+btn('➕ إضافة عرض','ed','o:new','pri')+'<h2>أسعار اللعب</h2>'+Object.keys(RATE).map(t=>btn('أسعار '+t,'ed','r:'+t)).join('')
 +'<h2>المنتجات والكميات</h2>'+db.products.map(p=>btn(p.n+' · '+money(p.p)+' · الكمية '+p.q,'ed','p:'+p.id)).join('')+btn('➕ إضافة منتج','ed','p:new','pri')
 +(user!=='Manager'?'':'<h2>المستخدمين</h2>'+db.users.map((u,i)=>btn(u.n+' · '+ROLE[u.r],'ed','u:'+i)).join('')+btn('➕ إضافة مستخدم','ed','u:new','pri')+'<h2>صلاحيات كل موظف</h2>'+(db.users.map((u,i)=>u.r==='Cashier'?btn('🔑 '+u.n,'uperm',i):'').join('')||'<p class="mut">ضيف كاشير الأول.</p>'))}
@@ -219,7 +220,7 @@ function apply(v){if(!may(v[0]))return;const [k,id]=v.split(':'),val=i=>clean($(
  if(!/^\d{4,8}$/.test(val(2)))return fail('الرقم السري من 4 إلى 8 أرقام.');
  if(db.users.some((u,i)=>u.pin===val(2)&&String(i)!==id))return fail('الرقم السري مستخدم قبل كده.');
  const u=db.users[id];if(u&&u.r==='Manager'&&val(3)!=='Manager'&&db.users.filter(x=>x.r==='Manager').length<2)return fail('لازم يفضل مدير واحد على الأقل.');
- const d={n:val(1),pin:val(2),r:val(3)};u?Object.assign(u,d):db.users.push(d);saved('حفظ مستخدم '+d.n)}
+ const d={n:val(1),pin:val(2),r:val(3)},ch=!u?['إضافة']:[u.n!==d.n&&'تغيير الاسم من '+u.n,u.pin!==d.pin&&'تغيير الرقم السري',u.r!==d.r&&'بقى '+ROLE[d.r]].filter(Boolean);if(u&&u.pin===mePin){mePin=d.pin;uname=d.n}u?Object.assign(u,d):db.users.push(d);saved('مستخدم '+d.n+': '+(ch.join('، ')||'حفظ بدون تغيير'))}
 function remove(v){if(!may(v[0]))return;const [k,id]=v.split(':');
  if(k==='s'){if(db.stations[id].s)return fail('الجهاز شغال دلوقتي.');const s=db.stations.splice(+id,1)[0];db.stations.forEach((x,i)=>x.id=i);return saved('حذف '+s.name)}
  if(k==='o'){const o=db.offers.splice(+id,1)[0];return saved('حذف عرض '+o.n)}
@@ -315,6 +316,8 @@ function wrongPin(){if(!locked()&&++lock.n>=5){lock={n:0,until:Date.now()+300000
 function backupSheet(){if(user!=='Manager')return;sheet('<h2>النسخ الاحتياطي</h2><p class="mut">الملف فيه بيانات العملاء والأرقام السرية، احفظه في مكان آمن.</p>'+btn('💾 تنزيل نسخة','bsave','','pri')+'<label class="mut">استرجاع نسخة (هتمسح البيانات الحالية)<input id="bfile" type="file" accept=".json"></label><p id="msg" class="mut"></p>'+btn('استرجاع','bload'))}
 function backupSave(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='5percent-backup-'+ymd(Date.now())+'.json';a.click()}
 async function backupLoad(){const f=$('bfile').files[0];if(user!=='Manager'||!f)return;try{const d=JSON.parse((await f.text()).replace(/[<>]/g,''));if(!Array.isArray(d.stations)||!Array.isArray(d.users)||!d.users.some(u=>u.r==='Manager'))throw 0;db=d;hydrate();log('استرجاع نسخة احتياطية');save();close();render()}catch(e){$('msg').textContent='الملف مش نسخة صحيحة.'}}
+function adminPage(){if(user!=='Manager')return;const l=db.log.filter(x=>/مستخدم|صلاحية|استرجاع/.test(x.m)).slice(0,40);
+ sheet('<h2>👤 صفحة الإدارة</h2><h2>المستخدمين</h2>'+db.users.map((u,i)=>btn(u.n+' · '+ROLE[u.r]+'<br><span class="mut">آخر دخول: '+(u.last?when(u.last):'لسه')+'</span>','ed','u:'+i)).join('')+'<h2>آخر تعديلات المستخدمين</h2>'+(l.map(x=>row(esc(x.m)+'<br><span class="mut">'+when(x.at)+'</span>',esc(x.who||''))).join('')||'<p class="mut">مفيش تعديلات.</p>'))}
 function beep(){[0,.35,.7].forEach(w=>tone(988,.25,w));navigator.vibrate?.([200,100,200])}
 setInterval(()=>{if(!user)return;let changed=false;for(const x of db.stations){const s=x.s;if(!s)continue;const l=left(s);
  if(l!==null){const stage=l<=0?2:l<=300000?1:0;if(stage>s.warned){s.warned=stage;changed=true;beep();alertUser(x.name,stage)}}
