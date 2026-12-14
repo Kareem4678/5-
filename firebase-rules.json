@@ -1,0 +1,53 @@
+{
+ "rules": {
+  "shop": {
+   ".read": "auth.uid === 'UID'",
+   ".write": "auth.uid === 'UID'"
+  },
+  "redeemed": {
+   ".read": "auth.uid === 'UID'",
+   ".write": "auth.uid === 'UID'"
+  },
+  "public": {
+   ".read": true,
+   ".write": "auth.uid === 'UID'"
+  },
+  "bookings": {
+   ".read": "auth.uid === 'UID'",
+   ".write": "auth.uid === 'UID'",
+   "$id": {
+    ".write": "!data.exists() && newData.exists()",
+    ".validate": "newData.hasChildren(['name','phone','when','type','hours'])",
+    "name": {
+     ".validate": "newData.isString() && newData.val().length < 31"
+    },
+    "phone": {
+     ".validate": "newData.isString() && newData.val().length < 16"
+    },
+    "when": {
+     ".validate": "newData.isString() && newData.val().length < 21"
+    },
+    "type": {
+     ".validate": "newData.isString() && newData.val().length < 5"
+    },
+    "hours": {
+     ".validate": "newData.isString() && newData.val().length < 2"
+    },
+    "$other": {
+     ".validate": false
+    }
+   }
+  },
+  "spins": {
+   ".read": "auth.uid === 'UID'",
+   ".write": "auth.uid === 'UID'",
+   "$phone": {
+    ".read": true,
+    "$n": {
+     ".write": "!data.exists() && newData.exists() && $n.matches(/^[123]$/) && $phone.matches(/^[0-9]{10,15}$/)",
+     ".validate": "newData.child('p').isNumber()"
+    }
+   }
+  }
+ }
+}

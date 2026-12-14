@@ -1,0 +1,1 @@
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||e.request.headers.has('range'))return;const h=new URL(e.request.url).host;if(h!==location.host&&h!=='cdn.jsdelivr.net')return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open('v1').then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
