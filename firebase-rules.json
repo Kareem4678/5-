@@ -16,8 +16,9 @@
    ".read": "auth.uid === 'UID'",
    ".write": "auth.uid === 'UID'",
    "$id": {
+    ".read": true,
     ".write": "!data.exists() && newData.exists()",
-    ".validate": "newData.hasChildren(['name','phone','when','type','hours'])",
+    ".validate": "auth.uid === 'UID' || (newData.hasChildren(['name','phone','when','type','hours','ref','amt','status']) && newData.child('status').val() === 'pending')",
     "name": {
      ".validate": "newData.isString() && newData.val().length < 31"
     },
@@ -28,10 +29,25 @@
      ".validate": "newData.isString() && newData.val().length < 21"
     },
     "type": {
-     ".validate": "newData.isString() && newData.val().length < 5"
+     ".validate": "newData.isString() && newData.val().length < 9"
     },
     "hours": {
      ".validate": "newData.isString() && newData.val().length < 2"
+    },
+    "ref": {
+     ".validate": "newData.isString() && newData.val().length > 3 && newData.val().length < 41"
+    },
+    "amt": {
+     ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() < 10000"
+    },
+    "status": {
+     ".validate": "newData.isString() && newData.val().length < 12"
+    },
+    "note": {
+     ".validate": "newData.isString() && newData.val().length < 80"
+    },
+    "at": {
+     ".validate": "newData.isNumber()"
     },
     "$other": {
      ".validate": false
@@ -44,8 +60,25 @@
    "$phone": {
     ".read": true,
     "$n": {
-     ".write": "!data.exists() && newData.exists() && $n.matches(/^[123]$/) && $phone.matches(/^[0-9]{10,15}$/)",
-     ".validate": "newData.child('p').isNumber()"
+     ".write": "!data.exists() && newData.exists() && $n === '1' && $phone.matches(/^[0-9]{10,15}$/) && root.child('eligible/' + $phone).exists() && !data.parent().child('2').exists() && !data.parent().child('3').exists()",
+     ".validate": "newData.child('p').isNumber() && newData.child('p').val() === root.child('eligible/' + $phone + '/p').val()"
+    }
+   }
+  },
+  "eligible": {
+   ".read": "auth.uid === 'UID'",
+   ".write": "auth.uid === 'UID'",
+   "$phone": {
+    ".read": true,
+    ".validate": "newData.hasChildren(['p','n'])",
+    "p": {
+     ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10"
+    },
+    "n": {
+     ".validate": "newData.isString() && newData.val().length < 61"
+    },
+    "$other": {
+     ".validate": false
     }
    }
   }
