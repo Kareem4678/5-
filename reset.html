@@ -1,3 +1,0 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>معرفة الرقم السري</title>
-<body style="font:18px system-ui;padding:20px"><h2>المستخدمين المحفوظين على الجهاز ده</h2><div id="o"></div><p>بعد ما تعرف الرقم، امسح ملف reset.html من الموقع.</p>
-<script>const o=document.getElementById('o');try{const d=JSON.parse(localStorage.getItem('five-pct-ar'));for(const u of d.users){const p=document.createElement('p');p.textContent=u.n+' ('+(u.r==='Manager'?'مدير':'كاشير')+') : '+u.pin;o.append(p)}localStorage.removeItem('five-lock')}catch(e){o.textContent='مفيش بيانات على المتصفح ده. لو مغيرتش الرقم، جرّب 9999.'}</script>
