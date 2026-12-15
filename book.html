@@ -83,13 +83,14 @@ a.btn{display:block;text-align:center;text-decoration:none;min-height:50px;line-
 <script>
 const DB=''; /* اكتب هنا كود قاعدة البيانات (مثال: my-shop-default-rtdb) أو الرابط الكامل، وساعتها رابط الحجز يبقى book.html بس */
 const dbUrl=c=>{c=String(c||'').toLowerCase();if(!/^[a-z0-9-]+(\.[a-z0-9-]+)?$/.test(c))return '';const [n,r]=c.split('.');return r?'https://'+n+'.'+r+'.firebasedatabase.app':'https://'+n+'.firebaseio.com'};
-let q=new URLSearchParams(location.search),bare=[...q.entries()].find(([k,v])=>v==='')?.[0],db=((DB&&(DB.startsWith('https://')?DB:dbUrl(DB)))||q.get('db')||dbUrl(q.get('s')||bare)||'').replace(/\/$/,''),$=i=>document.getElementById(i),ok=/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(db);
+let q=new URLSearchParams(location.search),bare=[...q.entries()].find(([k,v])=>v==='')?.[0],db=((DB&&(DB.startsWith('https://')?DB:dbUrl(DB)))||q.get('db')||dbUrl(q.get('s')||bare)||'').replace(/\/$/,''),$=i=>document.getElementById(i),ok=/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(db)&&/^[A-Za-z0-9]{20,40}$/.test(q.get('u')||'');
+const SP=ok?'shops/'+q.get('u')+'/':'';
 const CUR='ج.م',reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let pub=null,prizes=[],spinning=false,seen={};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const safeId=i=>typeof i==='string'&&/^[-\w]{10,40}$/.test(i);
 const num=p=>{const d=p.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');return d.startsWith('00')?d.slice(2):d.startsWith('0')?'2'+d:d};
-const api=(path,o)=>fetch(db+'/'+path+'.json',o).then(r=>{if(!r.ok)throw r.status;return r.json()});
+const api=(path,o)=>fetch(db+'/'+SP+path+'.json',o).then(r=>{if(!r.ok)throw r.status;return r.json()});
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 function toast(x){const t=$('toast');t.textContent=x;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,5000)}
 function note(x){$('st').replaceChildren(el('p','mut',x));$('sum').textContent=''}
