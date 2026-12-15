@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; connect-src https://*.firebaseio.com https://*.firebasedatabase.app; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b14"><title>5% Gaming Lounge - حجز</title>
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; connect-src 'self' https://*.firebaseio.com https://*.firebasedatabase.app; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b14"><title>5% Gaming Lounge - حجز</title>
 <style>
 html{overflow-x:hidden}*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:linear-gradient(140deg,#090b14,#101a3a,#24103f) fixed;color:#eef;font:16px system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100vh;overflow-x:hidden}
@@ -47,13 +47,15 @@ a.btn{display:block;text-align:center;text-decoration:none;min-height:50px;line-
 #res .e{font-size:54px}#res h3{margin:6px 0;font-size:26px;color:#ffe9a6;text-shadow:0 0 14px #f5b30188}#res p{margin:6px 0;color:#cfd8ff}@keyframes pop{from{transform:scale(.6);opacity:0}}
 #toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:40;background:#0f1426;border:1px solid #4fd8ff;border-radius:14px;padding:12px;text-align:center;box-shadow:0 8px 24px #000a}
 @media(prefers-reduced-motion:reduce){.wheel{transition-duration:.01s}.stage::before,.b1,.b2,.sl .m,.ptr{animation:none!important}}
+.hl{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #2d3760}.pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px 0}.pl{flex:1;text-align:center;border:1px solid #2d3760;border-radius:16px 16px 6px 6px;padding:10px 4px;background:linear-gradient(#1c2550,#10152e)}.pl.p1{padding-top:28px;border-color:#ffd36b;box-shadow:0 0 22px #ffd36b44}.pl.p2{padding-top:18px;border-color:#cfd8ff}.pl.p3{border-color:#cd8b5a}.md{display:block;font-size:34px}.pl b{display:block;overflow-wrap:anywhere}.pl small{color:#aab4d8}.tc{border:1px solid #2d3760;border-radius:16px;padding:12px;margin-top:10px}.tc small{color:#ffd36b}
 </style>
 <div id="intro"><video id="v" src="intro.mp4" playsinline autoplay></video><button id="snd">🔊 الصوت</button><button id="enter" class="pri">دخول للحجز ←</button></div>
 <div id="salat" hidden><div class="sl"><div class="m">اللهم صلِّ وسلِّم وبارك<br>على سيدنا محمد<br>صلى الله عليه وسلم</div><div class="s">صلِّ على النبي</div><div class="h">اضغط في أي مكان للمتابعة</div></div></div>
 <main><header><img src="icon-192.png" alt=""><div><h1 id="t">5%</h1><small>GAMING LOUNGE</small></div><span id="badge"></span></header>
 <section class="c"><h2>🎮 الأجهزة دلوقتي</h2><small id="sum"></small><div id="st"><p class="mut">جاري التحميل...</p></div></section>
-<nav><button id="tab-book" class="on">📅 احجز</button><button id="tab-ord">📋 طلباتي</button><button id="tab-luck">🎡 عجلة الحظ</button></nav>
+<nav><button id="tab-book" class="on">📅 احجز</button><button id="tab-ord">📋 طلباتي</button><button id="tab-luck">🎡 عجلة الحظ</button><button id="tab-hall">🏆 الأبطال</button></nav>
 
+<section class="c" id="hall" hidden></section>
 <section class="c" id="book"><h2>احجز أو سجّل في الانتظار</h2>
 <label class="l">الاسم<input id="name" placeholder="الاسم" maxlength="30"></label>
 <label class="l">رقم الموبايل (واتساب)<input id="phone" type="tel" placeholder="01xxxxxxxxx" maxlength="15"></label>
@@ -79,8 +81,9 @@ a.btn{display:block;text-align:center;text-decoration:none;min-height:50px;line-
 <div class="pc"><button id="spin" class="pri">🎰 لف العجلة (مرة واحدة)</button><p id="wm" class="mut" style="text-align:center"></p></div></section></main>
 <canvas id="cf"></canvas><div id="res" hidden></div><div id="toast" hidden></div>
 <script>
-const DB=''; /* اكتب هنا databaseURL علشان الرابط يبقى قصير */
-const q=new URLSearchParams(location.search),db=(DB||q.get('db')||'').replace(/\/$/,''),$=i=>document.getElementById(i),ok=/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(db);
+const DB=''; /* اكتب هنا كود قاعدة البيانات (مثال: my-shop-default-rtdb) أو الرابط الكامل، وساعتها رابط الحجز يبقى book.html بس */
+const dbUrl=c=>{c=String(c||'').toLowerCase();if(!/^[a-z0-9-]+(\.[a-z0-9-]+)?$/.test(c))return '';const [n,r]=c.split('.');return r?'https://'+n+'.'+r+'.firebasedatabase.app':'https://'+n+'.firebaseio.com'};
+let q=new URLSearchParams(location.search),bare=[...q.entries()].find(([k,v])=>v==='')?.[0],db=((DB&&(DB.startsWith('https://')?DB:dbUrl(DB)))||q.get('db')||dbUrl(q.get('s')||bare)||'').replace(/\/$/,''),$=i=>document.getElementById(i),ok=/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(db);
 const CUR='ج.م',reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let pub=null,prizes=[],spinning=false,seen={};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -103,7 +106,7 @@ function fillTypes(){const pr=(pub&&pub.pr)||{},ts=Object.keys(pr);if(!ts.length
 async function load(){if(!ok){note('صفحة الحجز لسه مش متربطة.');return}
  try{const d=await api('public');pub=d;if(!d){note('المحل لسه ما بعتش حالة الأجهزة. تقدر تبعت طلبك تحت.');renderPay();return}
  $('t').textContent=d.shop||'5%';if(String(prizes)!==String(d.prizes)){prizes=d.prizes||[];wheelDraw();checkLuck()}
- fillTypes();renderPay();
+ fillTypes();renderPay();if(!$('hall').hidden)hall();
  if(!d.open){$('badge').textContent='🔴 مقفول';note('المحل مقفول دلوقتي، وتقدر تسيب طلب حجز.');return}
  if(Date.now()-d.at>300000){$('badge').textContent='⚪ غير محدث';note('الحالة مش محدثة دلوقتي.');return}
  $('badge').textContent='🟢 مفتوح';const l=d.st||[],n=k=>l.filter(x=>x.s===k).length;$('sum').textContent='فاضي '+n('free')+' · مشغول '+n('busy')+' · صيانة '+n('maint');
@@ -147,8 +150,22 @@ async function loadOrders(){const ids=store.get('bk',[]).filter(safeId);
   if(k==='accepted'){const g=el('button','pri','🎡 لف عجلة الحظ');g.onclick=()=>{$('lphone').value=String(b.phone||'');tab('luck')};c.append(g)}return c}))}
 
 /* ---------- التبويبات ---------- */
-function tab(t){for(const o of ['book','ord','luck']){$(o).hidden=o!==t;$('tab-'+o).classList.toggle('on',o===t)}if(t==='ord')loadOrders();if(t==='luck'){if(!$('lphone').value)$('lphone').value=$('phone').value;checkLuck()}}
-for(const t of ['book','ord','luck'])$('tab-'+t).onclick=()=>tab(t);
+function tab(t){for(const o of ['book','ord','luck','hall']){$(o).hidden=o!==t;$('tab-'+o).classList.toggle('on',o===t)}if(t==='ord')loadOrders();if(t==='hall')hall();if(t==='luck'){if(!$('lphone').value)$('lphone').value=$('phone').value;checkLuck()}}
+for(const t of ['book','ord','luck','hall'])$('tab-'+t).onclick=()=>tab(t);
+/* ---------- الأبطال والدوريات ---------- */
+const fm=m=>m>=60?Math.floor(m/60)+' س '+(m%60)+' د':m+' د';
+function podium(l,f){const box=el('div','pod');for(const i of [1,0,2]){const e=l[i];if(!e)continue;const c=el('div','pl p'+(i+1));c.append(el('span','md',['🥇','🥈','🥉'][i]),el('b','',e.n),el('small','',f(e)));box.append(c)}return box}
+function hall(){const box=$('hall'),ch=(pub&&pub.ch)||[],tr=(pub&&pub.tr)||[],out=[el('h2','','👑 أبطال الشهر (أكتر ناس لعبت)')];
+ if(ch.length){out.push(podium(ch,e=>fm(e.m)));ch.slice(3).forEach((e,i)=>{const r=el('div','hl'),n=el('span','',e.n);n.dir='auto';r.append(el('span','',(i+4)+'.'),n,el('span','',fm(e.m)));n.style.flex='1';out.push(r)})}else out.push(el('p','mut','لسه مفيش أبطال الشهر ده.'));
+ out.push(el('h2','','🏆 الدوريات'));if(!tr.length)out.push(el('p','mut','مفيش دوري دلوقتي، ترقب الإعلان.'));
+ for(const t of tr){const c=el('div','tc'),st={open:'🟢 التسجيل مفتوح',run:'🔥 شغالة',done:'✅ انتهت'}[t.s]||'';c.append(el('b','',t.n),el('small','',' '+st));
+  c.append(el('p','mut',[t.g,t.d,t.pz&&'🎁 '+t.pz].filter(Boolean).join(' · ')),el('p','mut','اللاعبين: '+((t.p||[]).length)));
+  if(t.s==='done'&&(t.w||[]).some(Boolean))c.append(podium((t.w||[]).map(n=>({n:n||'-'})),()=>''));
+  if(t.s==='open'&&/^[a-z0-9]{3,12}$/.test(t.i||'')){const done=store.get('tr',[]).includes(t.i),n=el('input'),p=el('input'),g=el('button','pri',done?'✅ اتسجلت':'سجّل في الدوري');n.placeholder='الاسم';n.maxLength=30;p.placeholder='رقم الموبايل';p.type='tel';p.maxLength=15;p.value=$('phone').value;g.disabled=done;
+   g.onclick=async()=>{if(!n.value.trim()||!/^\d{10,15}$/.test(num(p.value))){toast('اكتب اسمك ورقمك صح');return}g.disabled=true;try{await api('treg/'+t.i,{method:'POST',body:JSON.stringify({name:n.value.trim(),phone:num(p.value)})});store.set('tr',[...store.get('tr',[]),t.i]);toast('اتسجلت في الدوري ✅');hall()}catch(e){toast('التسجيل فشل');g.disabled=false}};c.append(n,p,g)}
+  out.push(c)}
+ box.replaceChildren(...out)}
+
 
 /* ---------- العجلة ---------- */
 const COLS=[['#3b82f6','#1e3a8a'],['#a855f7','#581c87'],['#06b6d4','#155e75'],['#ec4899','#9d174d'],['#10b981','#065f46'],['#f59e0b','#92400e']],LOSE=p=>/حظ/.test(p),S=360,BULBS=20;
@@ -204,5 +221,6 @@ const enter=()=>{if(entered)return;entered=true;v.pause();$('intro').remove();sa
 v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});v.onended=enter;v.onerror=enter;$('enter').onclick=enter;
 $('snd').onclick=()=>{v.muted=!v.muted;v.play().catch(()=>{})};
 
-wheelDraw();$('spin').disabled=true;renderPay();load();loadOrders();setInterval(load,30000);setInterval(()=>{if(!document.hidden&&!$('ord').hidden)loadOrders()},15000);
+const ready=db?Promise.resolve():fetch('cloud.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const u=String((j&&j.databaseURL)||''),x=(/^https:/.test(u)?u:dbUrl(u)).replace(/\/$/,'');if(/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(x)){db=x;ok=true}}).catch(()=>{});
+wheelDraw();$('spin').disabled=true;renderPay();ready.then(()=>{load();loadOrders()});setInterval(load,30000);setInterval(()=>{if(!document.hidden&&!$('ord').hidden)loadOrders()},15000);
 </script>

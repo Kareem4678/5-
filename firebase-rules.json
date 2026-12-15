@@ -81,6 +81,25 @@
      ".validate": false
     }
    }
+  },
+  "treg": {
+   ".read": "auth.uid === 'UID'",
+   ".write": "auth.uid === 'UID'",
+   "$t": {
+    "$id": {
+     ".write": "!data.exists() && newData.exists()",
+     ".validate": "newData.hasChildren(['name','phone'])",
+     "name": {
+      ".validate": "newData.isString() && newData.val().length < 31"
+     },
+     "phone": {
+      ".validate": "newData.isString() && newData.val().length < 16"
+     },
+     "$other": {
+      ".validate": false
+     }
+    }
+   }
   }
  }
 }
