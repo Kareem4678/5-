@@ -109,6 +109,20 @@
      "$t": {
       ".read": true
      }
+    },
+    "live": {
+     ".read": "auth.uid === $uid",
+     ".write": "auth.uid === $uid",
+     "$id": {
+      ".write": "newData.exists() && $id.matches(/^[a-z0-9]{12}$/)",
+      ".validate": "newData.hasChild('t')",
+      "t": {
+       ".validate": "newData.isNumber()"
+      },
+      "$other": {
+       ".validate": false
+      }
+     }
     }
    }
   }

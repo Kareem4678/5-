@@ -110,11 +110,17 @@ async function load(){if(!ok){note('صفحة الحجز لسه مش متربطة
  $('t').textContent=d.shop||'5%';{const nw=d.nw||[];$('news').hidden=!nw.length;$('news').replaceChildren(...nw.map(t=>el('p','',' 📣 '+t)))}if(String(prizes)!==String(d.prizes)){prizes=d.prizes||[];wheelDraw();checkLuck()}
  fillTypes();renderPay();if(!$('hall').hidden)hall();
  if(!d.open){$('badge').textContent='🔴 مقفول';note('المحل مقفول دلوقتي، وتقدر تسيب طلب حجز.');return}
- if(Date.now()-d.at>300000){$('badge').textContent='⚪ غير محدث';note('الحالة مش محدثة دلوقتي.');return}
- $('badge').textContent='🟢 مفتوح';const l=d.st||[],n=k=>l.filter(x=>x.s===k).length;$('sum').textContent='فاضي '+n('free')+' · مشغول '+n('busy')+' · صيانة '+n('maint');
+ const age=Date.now()-d.at,stale=age>180000;$('badge').textContent=stale?'⚪ غير محدث':'🟢 مفتوح';
+ if(stale)$('sum').textContent='⚠️ آخر تحديث من '+Math.round(age/60000)+' دقيقة، اتصل للتأكيد · ';else $('sum').textContent='';
+ const l=d.st||[],n=k=>l.filter(x=>x.s===k).length;$('sum').textContent+='فاضي '+n('free')+' · مشغول '+n('busy')+' · صيانة '+n('maint');
  $('st').replaceChildren(...l.map(x=>{const min=Math.ceil((x.e-Date.now())/60000),c=el('div','dev '+x.s);c.append(el('b','',x.n),el('span','',x.s==='free'?'فاضي':x.s==='maint'?'صيانة':x.e&&min>0?'يفضى بعد '+min+' د':'مشغول'));return c}))}
  catch(e){note('حالة الأجهزة مش متاحة دلوقتي. تقدر تبعت طلبك تحت.')}}
 
+/* ---------- تحديث لحظي وعدّاد المتصفحين ---------- */
+if(ok){try{const es=new EventSource(db+'/'+SP+'public.json');let tm;const go=()=>{clearTimeout(tm);tm=setTimeout(load,300)};es.addEventListener('put',go);es.addEventListener('patch',go)}catch(e){}
+ const lid=(()=>{let i='';try{i=sessionStorage.getItem('lid')||''}catch(e){}if(!/^[a-z0-9]{12}$/.test(i)){i=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');try{sessionStorage.setItem('lid',i)}catch(e){}}return i})();
+ const beat=()=>{if(document.visibilityState==='visible')fetch(db+'/'+SP+'live/'+lid+'.json',{method:'PUT',body:JSON.stringify({t:{'.sv':'timestamp'}}),keepalive:true}).catch(()=>{})};
+ beat();setInterval(beat,25000);document.addEventListener('visibilitychange',beat)}
 /* ---------- الحجز ---------- */
 $('mode').onchange=()=>$('wl').hidden=$('mode').value==='w';
 $('type').onchange=$('hours').onchange=renderPay;
@@ -224,5 +230,5 @@ v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});v.onende
 $('snd').onclick=()=>{v.muted=!v.muted;v.play().catch(()=>{})};
 
 const ready=db?Promise.resolve():fetch('cloud.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const u=String((j&&j.databaseURL)||''),x=(/^https:/.test(u)?u:dbUrl(u)).replace(/\/$/,'');if(/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(x)){db=x;ok=true}}).catch(()=>{});
-wheelDraw();$('spin').disabled=true;renderPay();ready.then(()=>{load();loadOrders()});setInterval(load,30000);setInterval(()=>{if(!document.hidden&&!$('ord').hidden)loadOrders()},15000);
+wheelDraw();$('spin').disabled=true;renderPay();ready.then(()=>{load();loadOrders()});setInterval(load,20000);setInterval(()=>{if(!document.hidden&&!$('ord').hidden)loadOrders()},15000);
 </script>
