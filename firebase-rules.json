@@ -102,6 +102,13 @@
        }
       }
      }
+    },
+    "cards": {
+     ".read": "auth.uid === $uid",
+     ".write": "auth.uid === $uid",
+     "$t": {
+      ".read": true
+     }
     }
    }
   }

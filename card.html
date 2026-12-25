@@ -1,0 +1,34 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; connect-src 'self' https://*.firebaseio.com https://*.firebasedatabase.app; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b14"><title>5% Gaming Lounge - حجز</title>
+<style>*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#090b14,#101a3a,#24103f) fixed;color:#eef;font:16px system-ui;min-height:100vh}main{max-width:440px;margin:auto;padding:16px}header{display:flex;align-items:center;gap:12px}header img{width:56px;height:56px;border-radius:14px}h1{margin:0;font-size:28px;color:#4fd8ff;text-shadow:0 0 14px #b06bff}small,.mut{color:#aab4d8}
+.card{margin-top:16px;border-radius:24px;padding:20px;text-align:center;background:linear-gradient(135deg,#1c2a6b,#4a1f7a);border:1px solid #6a7be0;box-shadow:0 10px 40px #4fd8ff22}.ring{--p:0;width:170px;height:170px;border-radius:50%;margin:14px auto;display:grid;place-items:center;background:conic-gradient(#4fd8ff calc(var(--p)*1%),#ffffff22 0)}.ring div{width:140px;height:140px;border-radius:50%;background:#10152e;display:grid;place-items:center;align-content:center}.ring b{font-size:34px}.nm{font-size:20px;font-weight:700}
+.c{background:#141a2ecc;border:1px solid #2d3760;border-radius:18px;padding:14px;margin-top:14px}.r{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #2d3760}.r:last-child{border:0}.btn{display:block;text-align:center;text-decoration:none;color:#04121c;background:linear-gradient(90deg,#4fd8ff,#b06bff);font-weight:700;border-radius:14px;padding:14px;margin-top:14px}</style>
+<main><header><img src="icon-192.png" alt=""><div><h1 id="t">5%</h1><small>كارت العميل</small></div></header>
+<section class="card" id="card"><p class="mut">جاري التحميل...</p></section>
+<section class="c" id="news" hidden></section><section class="c" id="live" hidden></section><a class="btn" id="bk" href="#">📅 احجز دلوقتي</a>
+<p class="mut" style="text-align:center">أضف الصفحة للشاشة الرئيسية علشان توصلها بسرعة.</p></main>
+<script>const DB=''; /* اكتب هنا كود قاعدة البيانات (مثال: my-shop-default-rtdb) أو الرابط الكامل، وساعتها رابط الحجز يبقى book.html بس */
+const dbUrl=c=>{c=String(c||'').toLowerCase();if(!/^[a-z0-9-]+(\.[a-z0-9-]+)?$/.test(c))return '';const [n,r]=c.split('.');return r?'https://'+n+'.'+r+'.firebasedatabase.app':'https://'+n+'.firebaseio.com'};
+let q=new URLSearchParams(location.search),bare=[...q.entries()].find(([k,v])=>v==='')?.[0],db=((DB&&(DB.startsWith('https://')?DB:dbUrl(DB)))||q.get('db')||dbUrl(q.get('s')||bare)||'').replace(/\/$/,''),$=i=>document.getElementById(i),ok=/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(db)&&/^[A-Za-z0-9]{20,40}$/.test(q.get('u')||'');
+const SP=ok?'shops/'+q.get('u')+'/':'';
+
+const T=q.get('t')||'',okT=/^[a-z0-9]{10,16}$/.test(T);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const fm=m=>m>=60?Math.floor(m/60)+' ساعة'+(m%60?' و '+(m%60)+' دقيقة':''):m+' دقيقة';
+const api=p=>fetch(db+'/'+SP+p+'.json').then(r=>{if(!r.ok)throw 0;return r.json()});
+const kind=(l,x)=>{const r=el('div','r');r.append(el('span','',l),el('span','',x));return r};
+function draw(c,pub){const box=$('card');box.replaceChildren();
+ if(!c){box.append(el('p','mut','الكارت مش موجود أو اتلغى. اسأل المحل.'));return}
+ const pct=Math.min(100,c.m/6),days=c.e?Math.ceil((c.e-Date.now())/864e5):0;
+ const ring=el('div','ring');ring.style.setProperty('--p',pct);const in_=el('div');in_.append(el('b','',c.m?fm(c.m).replace(' و ','\n'):'0'),el('small','','ساعات فاضلة'));ring.append(in_);
+ box.append(el('div','nm',c.n||'عميل'),ring);
+ if(c.m&&c.e)box.append(el('p','mut',days>0?'الصلاحية: باقي '+days+' يوم':'الباقة بتنتهي النهاردة'));
+ if(!c.m)box.append(el('p','mut','مفيش رصيد ساعات دلوقتي. اسأل المحل عن الباقات.'));
+ const st=el('div');st.append(kind('عدد الزيارات',c.v||0),kind('إجمالي وقت اللعب',fm(c.pm||0)));box.append(st);
+ const nw=(pub&&pub.nw)||[];$('news').hidden=!nw.length;$('news').replaceChildren(...nw.map(t=>el('p','','📣 '+t)));
+ const s=(pub&&pub.open&&pub.st)||[],free=s.filter(x=>x.s==='free').length;$('live').hidden=!s.length;$('live').replaceChildren(el('b','','🎮 الصالة دلوقتي'),el('p','',free?'فاضي '+free+' من '+s.length+' أجهزة':'كل الأجهزة مشغولة، اتصل أو احجز'))}
+async function load(){if(!ok||!okT){$('card').textContent='الرابط غير صحيح.';return}
+ try{const [c,p]=await Promise.all([api('cards/'+T),api('public').catch(()=>null)]);store=JSON.stringify({c,p});try{localStorage.setItem('card-'+T,store)}catch(e){}draw(c,p);if(p&&p.shop)$('t').textContent=p.shop}
+ catch(e){try{const o=JSON.parse(localStorage.getItem('card-'+T));if(o)return draw(o.c,o.p)}catch(x){}$('card').textContent='مش قادر أحمل الكارت دلوقتي، جرب بعد شوية.'}}
+let store='';{const u=new URL('book.html',location.href);u.search=location.search;u.searchParams.delete('t');$('bk').href=u.href}
+load();setInterval(load,30000);
+</script>

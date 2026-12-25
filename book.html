@@ -52,6 +52,7 @@ a.btn{display:block;text-align:center;text-decoration:none;min-height:50px;line-
 <div id="intro"><video id="v" src="intro.mp4" playsinline autoplay></video><button id="snd">🔊 الصوت</button><button id="enter" class="pri">دخول للحجز ←</button></div>
 <div id="salat" hidden><div class="sl"><div class="m">اللهم صلِّ وسلِّم وبارك<br>على سيدنا محمد<br>صلى الله عليه وسلم</div><div class="s">صلِّ على النبي</div><div class="h">اضغط في أي مكان للمتابعة</div></div></div>
 <main><header><img src="icon-192.png" alt=""><div><h1 id="t">5%</h1><small>GAMING LOUNGE</small></div><span id="badge"></span></header>
+<section class="c" id="news" hidden></section>
 <section class="c"><h2>🎮 الأجهزة دلوقتي</h2><small id="sum"></small><div id="st"><p class="mut">جاري التحميل...</p></div></section>
 <nav><button id="tab-book" class="on">📅 احجز</button><button id="tab-ord">📋 طلباتي</button><button id="tab-luck">🎡 عجلة الحظ</button><button id="tab-hall">🏆 الأبطال</button></nav>
 
@@ -106,7 +107,7 @@ function renderPay(){const a=price(),p=(pub&&pub.pay)||{};$('amt').textContent=a
 function fillTypes(){const pr=(pub&&pub.pr)||{},ts=Object.keys(pr);if(!ts.length)return;const cur=$('type').value;if(ts.join()===[...$('type').options].map(o=>o.value).join())return;$('type').replaceChildren(...ts.map(t=>{const o=el('option','',t);o.value=t;return o}));if(ts.includes(cur))$('type').value=cur}
 async function load(){if(!ok){note('صفحة الحجز لسه مش متربطة.');return}
  try{const d=await api('public');pub=d;if(!d){note('المحل لسه ما بعتش حالة الأجهزة. تقدر تبعت طلبك تحت.');renderPay();return}
- $('t').textContent=d.shop||'5%';if(String(prizes)!==String(d.prizes)){prizes=d.prizes||[];wheelDraw();checkLuck()}
+ $('t').textContent=d.shop||'5%';{const nw=d.nw||[];$('news').hidden=!nw.length;$('news').replaceChildren(...nw.map(t=>el('p','',' 📣 '+t)))}if(String(prizes)!==String(d.prizes)){prizes=d.prizes||[];wheelDraw();checkLuck()}
  fillTypes();renderPay();if(!$('hall').hidden)hall();
  if(!d.open){$('badge').textContent='🔴 مقفول';note('المحل مقفول دلوقتي، وتقدر تسيب طلب حجز.');return}
  if(Date.now()-d.at>300000){$('badge').textContent='⚪ غير محدث';note('الحالة مش محدثة دلوقتي.');return}
