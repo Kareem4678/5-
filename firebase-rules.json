@@ -114,7 +114,7 @@
      ".read": "auth.uid === $uid",
      ".write": "auth.uid === $uid",
      "$id": {
-      ".write": "newData.exists() && $id.matches(/^[a-z0-9]{12}$/)",
+      ".write": "$id.matches(/^[a-z0-9]{12}$/)",
       ".validate": "newData.hasChild('t')",
       "t": {
        ".validate": "newData.isNumber()"

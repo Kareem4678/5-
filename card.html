@@ -4,7 +4,7 @@
 .c{background:#141a2ecc;border:1px solid #2d3760;border-radius:18px;padding:14px;margin-top:14px}.r{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #2d3760}.r:last-child{border:0}.btn{display:block;text-align:center;text-decoration:none;color:#04121c;background:linear-gradient(90deg,#4fd8ff,#b06bff);font-weight:700;border-radius:14px;padding:14px;margin-top:14px}</style>
 <main><header><img src="icon-192.png" alt=""><div><h1 id="t">5%</h1><small>كارت العميل</small></div></header>
 <section class="card" id="card"><p class="mut">جاري التحميل...</p></section>
-<section class="c" id="news" hidden></section><section class="c" id="live" hidden></section><a class="btn" id="bk" href="#">📅 احجز دلوقتي</a>
+<section class="c" id="flash" hidden style="border-color:#3ddc84;font-weight:700"></section><section class="c" id="news" hidden></section><section class="c" id="live" hidden></section><a class="btn" id="bk" href="#">📅 احجز دلوقتي</a>
 <p class="mut" style="text-align:center">أضف الصفحة للشاشة الرئيسية علشان توصلها بسرعة.</p></main>
 <script>const DB=''; /* اكتب هنا كود قاعدة البيانات (مثال: my-shop-default-rtdb) أو الرابط الكامل، وساعتها رابط الحجز يبقى book.html بس */
 const dbUrl=c=>{c=String(c||'').toLowerCase();if(!/^[a-z0-9-]+(\.[a-z0-9-]+)?$/.test(c))return '';const [n,r]=c.split('.');return r?'https://'+n+'.'+r+'.firebasedatabase.app':'https://'+n+'.firebaseio.com'};
@@ -24,7 +24,7 @@ function draw(c,pub){const box=$('card');box.replaceChildren();
  if(c.m&&c.e)box.append(el('p','mut',days>0?'الصلاحية: باقي '+days+' يوم':'الباقة بتنتهي النهاردة'));
  if(!c.m)box.append(el('p','mut','مفيش رصيد ساعات دلوقتي. اسأل المحل عن الباقات.'));
  const st=el('div');st.append(kind('عدد الزيارات',c.v||0),kind('إجمالي وقت اللعب',fm(c.pm||0)));box.append(st);
- const nw=(pub&&pub.nw)||[];$('news').hidden=!nw.length;$('news').replaceChildren(...nw.map(t=>el('p','','📣 '+t)));
+ {const f=pub&&pub.fl&&pub.fl.u>Date.now()?pub.fl.t:'';$('flash').hidden=!f;$('flash').textContent=f?'🟢 '+f:''}const nw=(pub&&pub.nw)||[];$('news').hidden=!nw.length;$('news').replaceChildren(...nw.map(t=>el('p','','📣 '+t)));
  const s=(pub&&pub.open&&pub.st)||[],free=s.filter(x=>x.s==='free').length;$('live').hidden=!s.length;$('live').replaceChildren(el('b','','🎮 الصالة دلوقتي'),el('p','',free?'فاضي '+free+' من '+s.length+' أجهزة':'كل الأجهزة مشغولة، اتصل أو احجز'))}
 async function load(){if(!ok||!okT){$('card').textContent='الرابط غير صحيح.';return}
  try{const [c,p]=await Promise.all([api('cards/'+T),api('public').catch(()=>null)]);store=JSON.stringify({c,p});try{localStorage.setItem('card-'+T,store)}catch(e){}draw(c,p);if(p&&p.shop)$('t').textContent=p.shop}
